@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Map from './components/Map';
 import RestaurantCard from './components/RestaurantCard';
+import { auth } from './firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import './App.css';
 
 const restaurants = [
@@ -14,10 +16,18 @@ const restaurants = [
 
 function App() {
   const [selected, setSelected] = useState(null);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return unsubscribe;
+  }, []);
 
   return (
     <div className="App">
-      <Navbar />
+      <Navbar user={user} />
       <div style={{ display: 'flex', height: '90vh' }}>
         <div style={{ width: '30%', overflowY: 'auto', backgroundColor: '#f9f9f9', padding: '10px' }}>
           {restaurants.map(r => (
@@ -26,6 +36,7 @@ function App() {
               restaurant={r}
               onClick={() => setSelected(r)}
               isSelected={selected && selected.id === r.id}
+              user={user}
             />
           ))}
         </div>
